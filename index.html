@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stretch Lab — Mobility &amp; Recovery Class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;600;800&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2420;
+    --paper:#EDEAE1;
+    --moss:#3E4F3F;
+    --sage:#A9B79E;
+    --band:#2C6E6B;
+    --chalk:#F2EFE6;
+    --line: rgba(27,36,32,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .display{
+    font-family:'Big Shoulders Display', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+  }
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.02em;
+  }
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- Band divider (signature element) ---------- */
+  .band{
+    height:3px;
+    background:var(--band);
+    width:0%;
+    transform-origin:left;
+    transition:width 1.4s cubic-bezier(.16,1,.3,1);
+  }
+  .band.visible{width:100%;}
+  .band.short{max-width:120px;}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 0;
+  }
+  .logo{font-size:22px; font-weight:800; letter-spacing:0.04em;}
+  .logo span{color:var(--band);}
+  nav ul{display:flex; gap:32px; list-style:none;}
+  nav ul li a{
+    font-size:13px; text-transform:uppercase; letter-spacing:0.08em;
+    font-family:'IBM Plex Mono', monospace; font-weight:500;
+    padding-bottom:4px; border-bottom:1px solid transparent;
+    transition:border-color .25s ease;
+  }
+  nav ul li a:hover, nav ul li a:focus-visible{border-color:var(--band);}
+  .nav-cta{
+    font-family:'IBM Plex Mono', monospace; font-size:13px; text-transform:uppercase;
+    letter-spacing:0.06em; background:var(--ink); color:var(--chalk);
+    padding:10px 18px; border-radius:2px; transition:background .25s ease;
+  }
+  .nav-cta:hover, .nav-cta:focus-visible{background:var(--band);}
+  .menu-toggle{display:none; background:none; border:none; cursor:pointer;}
+  .menu-toggle span{display:block; width:26px; height:2px; background:var(--ink); margin:6px 0;}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:100px 0 60px; position:relative;}
+  .eyebrow{
+    font-size:13px; text-transform:uppercase; letter-spacing:0.14em;
+    color:var(--moss); margin-bottom:18px; display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::before{content:''; width:28px; height:1px; background:var(--band);}
+  h1{
+    font-size:clamp(56px, 10vw, 128px);
+    line-height:0.86;
+    font-weight:800;
+    max-width:900px;
+  }
+  h1 .stretch-word{
+    display:inline-block;
+    transition:letter-spacing 1.2s cubic-bezier(.16,1,.3,1);
+    letter-spacing:-0.01em;
+  }
+  h1.expand .stretch-word{letter-spacing:0.05em;}
+  .hero-sub{
+    max-width:480px; font-size:18px; line-height:1.6; color:var(--moss);
+    margin:28px 0 36px;
+  }
+  .hero-actions{display:flex; gap:16px; flex-wrap:wrap; align-items:center;}
+  .btn-primary{
+    background:var(--band); color:var(--chalk); padding:16px 30px;
+    font-family:'IBM Plex Mono', monospace; font-size:14px; text-transform:uppercase;
+    letter-spacing:0.06em; border-radius:2px; display:inline-block;
+    transition:transform .25s ease, background .25s ease;
+  }
+  .btn-primary:hover, .btn-primary:focus-visible{background:var(--ink); transform:translateY(-2px);}
+  .btn-text{
+    font-family:'IBM Plex Mono', monospace; font-size:14px; text-transform:uppercase;
+    letter-spacing:0.06em; border-bottom:1px solid var(--ink); padding-bottom:3px;
+  }
+
+  /* ---------- Marquee stat strip ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    margin-top:70px;
+  }
+  .stat{padding:26px 32px; border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat .num{font-family:'Big Shoulders Display'; font-size:40px; font-weight:600; color:var(--band);}
+  .stat .label{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--moss); margin-top:4px;}
+
+  /* ---------- Section shell ---------- */
+  section{padding:100px 0;}
+  .section-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:56px; gap:24px; flex-wrap:wrap;}
+  .section-tag{font-size:13px; text-transform:uppercase; letter-spacing:0.12em; color:var(--band); font-family:'IBM Plex Mono';}
+  h2{font-size:clamp(34px,5vw,56px); font-weight:800; line-height:1; max-width:640px; margin-top:10px;}
+  .section-note{max-width:320px; font-size:15px; color:var(--moss); line-height:1.6;}
+
+  /* ---------- Benefits ---------- */
+  .benefits{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line);}
+  .benefit{background:var(--paper); padding:36px 30px; transition:background .3s ease;}
+  .benefit:hover{background:var(--chalk);}
+  .benefit .idx{font-family:'IBM Plex Mono'; font-size:12px; color:var(--band); margin-bottom:18px;}
+  .benefit h3{font-family:'Big Shoulders Display'; font-weight:600; font-size:24px; text-transform:uppercase; margin-bottom:10px;}
+  .benefit p{font-size:14.5px; color:var(--moss); line-height:1.6;}
+
+  /* ---------- Schedule ---------- */
+  .schedule-table{width:100%; border-collapse:collapse;}
+  .schedule-table th{
+    text-align:left; font-family:'IBM Plex Mono'; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--moss); padding:14px 12px; border-bottom:1px solid var(--ink);
+  }
+  .schedule-table td{padding:22px 12px; border-bottom:1px solid var(--line); font-size:16px;}
+  .schedule-table tr td:first-child{font-family:'Big Shoulders Display'; font-weight:600; font-size:24px; text-transform:uppercase;}
+  .schedule-table .time{font-family:'IBM Plex Mono'; color:var(--band); font-size:15px;}
+  .schedule-table tr{transition:background .25s ease;}
+  .schedule-table tbody tr:hover{background:var(--chalk);}
+  .level-tag{
+    font-family:'IBM Plex Mono'; font-size:11px; text-transform:uppercase; letter-spacing:0.05em;
+    padding:4px 9px; border:1px solid var(--moss); border-radius:20px; color:var(--moss); display:inline-block;
+  }
+
+  /* ---------- Instructor ---------- */
+  .instructor{display:grid; grid-template-columns:280px 1fr; gap:64px; align-items:start;}
+  .instructor-mark{
+    aspect-ratio:1; background:var(--ink); border-radius:4px;
+    display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+  }
+  .instructor-mark svg{width:70%; height:70%;}
+  .instructor h3{font-family:'Big Shoulders Display'; font-size:40px; text-transform:uppercase; font-weight:800;}
+  .instructor .role{color:var(--band); font-family:'IBM Plex Mono'; font-size:13px; text-transform:uppercase; letter-spacing:0.06em; margin:8px 0 24px;}
+  .instructor p{font-size:16px; line-height:1.75; color:var(--moss); max-width:560px;}
+  .cred-list{display:flex; gap:28px; margin-top:28px; flex-wrap:wrap;}
+  .cred{font-family:'IBM Plex Mono'; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink); border-top:1px solid var(--band); padding-top:8px;}
+
+  /* ---------- CTA ---------- */
+  .cta{background:var(--ink); color:var(--chalk); border-radius:6px; padding:80px 60px; text-align:center; position:relative; overflow:hidden;}
+  .cta h2{color:var(--chalk); max-width:none;}
+  .cta p{color:var(--sage); max-width:440px; margin:18px auto 34px; font-size:16px; line-height:1.6;}
+  .cta .btn-primary{background:var(--band);}
+  .cta .btn-primary:hover{background:var(--chalk); color:var(--ink);}
+
+  /* ---------- Footer ---------- */
+  footer{padding:48px 0 60px; border-top:1px solid var(--line);}
+  .foot-grid{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;}
+  .foot-grid .logo{font-size:18px;}
+  .foot-meta{font-family:'IBM Plex Mono'; font-size:12.5px; color:var(--moss); display:flex; gap:24px; flex-wrap:wrap;}
+
+  @media (max-width:860px){
+    nav ul{
+      position:fixed; top:69px; left:0; right:0; background:var(--paper);
+      flex-direction:column; gap:0; padding:10px 32px 20px;
+      border-bottom:1px solid var(--line);
+      transform:translateY(-140%); transition:transform .3s ease; z-index:40;
+    }
+    nav ul.open{transform:translateY(0);}
+    nav ul li{padding:12px 0; border-bottom:1px solid var(--line);}
+    .menu-toggle{display:block;}
+    .nav-cta{display:none;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .stat:nth-child(2){border-right:none;}
+    .benefits{grid-template-columns:1fr;}
+    .instructor{grid-template-columns:1fr;}
+    .instructor-mark{max-width:220px;}
+    .cta{padding:56px 24px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">STRETCH<span>LAB</span></div>
+    <ul id="navList">
+      <li><a href="#benefits">Why Stretch</a></li>
+      <li><a href="#schedule">Schedule</a></li>
+      <li><a href="#instructor">Coach</a></li>
+      <li><a href="#book" class="nav-cta" style="border:1px solid var(--ink); border-radius:2px; padding:6px 14px;">Reserve a Spot</a></li>
+    </ul>
+    <a href="#book" class="nav-cta">Reserve a Spot</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Studio C · Lower Level · 45 Minutes</p>
+    <h1 class="display" id="heroTitle">Get<br><span class="stretch-word">Longer.</span></h1>
+    <div class="band short" id="bandHero" style="margin:24px 0;"></div>
+    <p class="hero-sub">A guided mobility class built for the after-lift body: slow loaded stretching, breath work, and joint prep that undoes what the rest of your training does to you.</p>
+    <div class="hero-actions">
+      <a href="#book" class="btn-primary">Reserve a spot</a>
+      <a href="#schedule" class="btn-text">See this week's times</a>
+    </div>
+  </div>
+  <div class="stats wrap" style="padding-left:0; padding-right:0;">
+    <div class="stat"><div class="num mono">45</div><div class="label">Minutes / class</div></div>
+    <div class="stat"><div class="num mono">3x</div><div class="label">Weekly sessions</div></div>
+    <div class="stat"><div class="num mono">12</div><div class="label">Max class size</div></div>
+    <div class="stat"><div class="num mono">All</div><div class="label">Levels welcome</div></div>
+  </div>
+</section>
+
+<section id="benefits">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">Why Stretch</div>
+        <h2 class="display">What 45 minutes<br>on the mat gets you</h2>
+      </div>
+      <p class="section-note">Stretch Lab isn't a cooldown bolted onto leg day. It's programmed mobility work, same as your squat or your mile time.</p>
+    </div>
+    <div class="benefits">
+      <div class="benefit">
+        <div class="idx mono">01</div>
+        <h3>Range you can use</h3>
+        <p>Loaded end-range holds build flexibility your nervous system actually trusts under load, not just passive looseness.</p>
+      </div>
+      <div class="benefit">
+        <div class="idx mono">02</div>
+        <h3>Fewer nagging niggles</h3>
+        <p>Consistent hip, shoulder, and spine work addresses the tight spots that turn into strains three weeks from now.</p>
+      </div>
+      <div class="benefit">
+        <div class="idx mono">03</div>
+        <h3>Faster recovery</h3>
+        <p>Parasympathetic breathing and gentle movement flush soreness so your next session isn't fighting yesterday's.</p>
+      </div>
+      <div class="benefit">
+        <div class="idx mono">04</div>
+        <h3>Posture that holds</h3>
+        <p>Targeted work on hip flexors, thoracic spine, and shoulders counters hours at a desk or under a bar.</p>
+      </div>
+      <div class="benefit">
+        <div class="idx mono">05</div>
+        <h3>A real reset</h3>
+        <p>Low light, low noise, no counting reps. The one class on your schedule where the goal is to slow down.</p>
+      </div>
+      <div class="benefit">
+        <div class="idx mono">06</div>
+        <h3>Built for every body</h3>
+        <p>Coached modifications for tight hips, old injuries, and total beginners. Nobody is chasing a split here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="schedule" style="background:var(--chalk);">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">This Week</div>
+        <h2 class="display">Class schedule</h2>
+      </div>
+      <p class="section-note">Drop in with a day pass or book ahead — mats and blocks provided, just bring water and layers.</p>
+    </div>
+    <table class="schedule-table">
+      <thead>
+        <tr><th>Day</th><th>Time</th><th>Focus</th><th>Level</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Monday</td>
+          <td class="time mono">6:30 – 7:15 AM</td>
+          <td>Hips &amp; hamstrings</td>
+          <td><span class="level-tag">All levels</span></td>
+        </tr>
+        <tr>
+          <td>Wednesday</td>
+          <td class="time mono">12:15 – 1:00 PM</td>
+          <td>Shoulders &amp; spine</td>
+          <td><span class="level-tag">All levels</span></td>
+        </tr>
+        <tr>
+          <td>Friday</td>
+          <td class="time mono">5:45 – 6:30 PM</td>
+          <td>Full-body restore</td>
+          <td><span class="level-tag">All levels</span></td>
+        </tr>
+        <tr>
+          <td>Sunday</td>
+          <td class="time mono">10:00 – 10:45 AM</td>
+          <td>Deep stretch &amp; breath</td>
+          <td><span class="level-tag">Slow flow</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="instructor">
+  <div class="wrap instructor">
+    <div class="instructor-mark">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="18" r="9" stroke="#F2EFE6" stroke-width="2.5"/>
+        <path d="M50 27 L50 55" stroke="#F2EFE6" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M50 32 C 68 32, 78 20, 82 8" stroke="#2C6E6B" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M50 32 C 32 40, 26 55, 30 72" stroke="#F2EFE6" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M50 55 C 42 68, 40 82, 46 94" stroke="#F2EFE6" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M50 55 C 62 65, 70 78, 68 94" stroke="#2C6E6B" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="section-tag">Your Coach</div>
+      <h3>Dana Ferro</h3>
+      <p class="role">Lead Mobility Coach, Stretch Lab</p>
+      <p>Dana spent six years coaching gymnastics before moving into strength and mobility work. Her classes blend PNF stretching, breath-led relaxation, and joint-by-joint mobility drills borrowed straight from athletic prehab — no incense, no chanting, just the work.</p>
+      <div class="cred-list">
+        <div class="cred">FRC Mobility Specialist</div>
+        <div class="cred">USAG Level 2</div>
+        <div class="cred">7 yrs coaching</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="book">
+  <div class="wrap">
+    <div class="cta">
+      <div class="section-tag" style="color:var(--sage);">Reserve Your Spot</div>
+      <h2 class="display">Twelve mats.<br>One room. Zero rush.</h2>
+      <p>Classes are capped at 12 so Dana can actually coach each stretch. Members book free through the app; drop-ins welcome for $18.</p>
+      <a href="#" class="btn-primary">Open the booking app</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="logo">STRETCH<span style="color:var(--band);">LAB</span></div>
+    <div class="foot-meta">
+      <span>Studio C, Lower Level</span>
+      <span>Mon · Wed · Fri · Sun</span>
+      <span>hello@stretchlab.gym</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Menu toggle
+  const menuToggle = document.getElementById('menuToggle');
+  const navList = document.getElementById('navList');
+  menuToggle.addEventListener('click', () => navList.classList.toggle('open'));
+
+  // Hero load animation
+  window.addEventListener('load', () => {
+    document.getElementById('bandHero').classList.add('visible');
+    setTimeout(() => document.getElementById('heroTitle').classList.add('expand'), 200);
+  });
+
+  // Reveal bands on scroll for section dividers (none extra needed beyond hero currently)
+</script>
+
+</body>
+</html>
